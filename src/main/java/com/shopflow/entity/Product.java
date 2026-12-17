@@ -1,3 +1,4 @@
+
 package com.shopflow.entity;
 
 import jakarta.validation.constraints.NotBlank;
@@ -17,18 +18,27 @@ import tools.jackson.databind.ser.std.ToStringSerializer;
 @AllArgsConstructor
 @Document(collection = "products")
 public class Product {
+
     @Id
     @JsonSerialize(using = ToStringSerializer.class)
     private ObjectId id;
+
     @NotBlank
     private String name;
+
     @NotBlank
     private String description;
+
     @Positive
     private Double price;
+
     @PositiveOrZero
     private Integer quantity;
+
     @NotBlank
     private String category;
+
+    private String brand;
+
     private String image;
 }

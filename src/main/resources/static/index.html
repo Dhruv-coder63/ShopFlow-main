@@ -309,6 +309,11 @@
           <div class="admin-form-grid">
             <div class="form-field"><label for="adminProductName">Product name</label><input id="adminProductName" required maxlength="120" placeholder="e.g. Classic Hoodie"></div>
             <div class="form-field"><label for="adminProductCategory">Category</label><input id="adminProductCategory" required placeholder="Men, Women, Shoes, Accessories..."></div>
+            <div class="form-field">
+              <label for="adminProductBrand">Brand</label>
+              <input id="adminProductBrand"
+                     placeholder="e.g. Nike, Adidas, Puma">
+            </div>
             <div class="form-field"><label for="adminProductPrice">Price (₹)</label><input id="adminProductPrice" type="number" min="0.01" step="0.01" required></div>
             <div class="form-field"><label for="adminProductQuantity">Stock quantity</label><input id="adminProductQuantity" type="number" min="0" step="1" required></div>
             <div class="form-field full"><label for="adminProductDescription">Description</label><textarea id="adminProductDescription" required placeholder="Describe the product..."></textarea></div>
@@ -435,7 +440,8 @@
     clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove("show"), 2800);
   }
   async function api(path, options = {}) {
-    const response = await fetch(API_BASE + path, {...options, headers:{...authHeaders(options.body !== undefined), ...(options.headers || {})}});
+    const {auth = true, ...requestOptions} = options;
+    const response = await fetch(API_BASE + path, {...requestOptions, headers:{...(auth ? authHeaders(requestOptions.body !== undefined) : {}), ...(requestOptions.headers || {})}});
     if (!response.ok) {
       const message = await response.text().catch(() => "");
       throw new Error(message || `Request failed (${response.status})`);
@@ -487,7 +493,7 @@
   }
   async function loadProducts() {
     try {
-      const data = await api("/api/products");
+      const data = await api("/api/products", {auth:false});
       products = Object.fromEntries((Array.isArray(data)?data:[]).map(p => [String(p.id),{...p,id:String(p.id)}]));
       const list = Object.values(products);
       renderProductGrid("featuredProducts",list.slice(0,4),"Products will appear here soon.");
@@ -674,7 +680,10 @@
   }
   function editProduct(id) {
     const p=products[id];if(!p)return;
-    $("adminProductId").value=p.id;$("adminProductName").value=p.name||"";$("adminProductCategory").value=p.category||"";
+   $("adminProductId").value=p.id;
+$("adminProductName").value=p.name||"";
+$("adminProductCategory").value=p.category||"";
+$("adminProductBrand").value=p.brand||"";
     $("adminProductPrice").value=p.price??"";$("adminProductQuantity").value=p.quantity??0;$("adminProductDescription").value=p.description||"";$("adminProductImage").value=p.image||"";
     $("productFormTitle").textContent="Edit product";$("saveProductBtn").innerHTML='<i class="fa-solid fa-floppy-disk"></i> Save changes';$("cancelEditBtn").classList.remove("hidden");
     $("addProductForm").scrollIntoView({behavior:"smooth",block:"center"});
@@ -682,7 +691,15 @@
   async function saveProduct(event) {
     event.preventDefault();
     const id=$("adminProductId").value;
-    const payload={name:$("adminProductName").value.trim(),description:$("adminProductDescription").value.trim(),price:Number($("adminProductPrice").value),quantity:Number($("adminProductQuantity").value),category:$("adminProductCategory").value.trim(),image:$("adminProductImage").value.trim()};
+    const payload = {
+    name: $("adminProductName").value.trim(),
+    description: $("adminProductDescription").value.trim(),
+    price: Number($("adminProductPrice").value),
+    quantity: Number($("adminProductQuantity").value),
+    category: $("adminProductCategory").value.trim(),
+    brand: $("adminProductBrand").value.trim(),
+    image: $("adminProductImage").value.trim()
+};
     const button=$("saveProductBtn");button.disabled=true;
     try {
       await api(id?`/api/products/${encodeURIComponent(id)}`:"/api/products",{method:id?"PUT":"POST",body:JSON.stringify(payload)});
@@ -833,6 +850,7 @@
   const aiChatSend = $("aiChatSend");
 
   let aiConversationId = null;
+  let aiConversationToken = null;
 
   function getAiConversationStorageKey() {
     return "shopflow_ai_conversation_" + token();
@@ -881,11 +899,13 @@
   }
 
   async function getAiConversation() {
-    if (!token()) {
+    const currentToken = token();
+    if (!currentToken) {
       throw new Error("Please login first.");
     }
 
-    if (!aiConversationId) {
+    if (aiConversationToken !== currentToken) {
+      aiConversationToken = currentToken;
       aiConversationId = localStorage.getItem(
         getAiConversationStorageKey()
       );

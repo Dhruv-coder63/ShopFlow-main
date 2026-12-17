@@ -2,6 +2,7 @@
 package com.shopflow.controller;
 
 import com.shopflow.service.AiChatService;
+import com.shopflow.service.SalesAnalyticsService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
@@ -18,12 +19,14 @@ import java.util.UUID;
 public class AiChatController {
 
     private final AiChatService aiChatService;
+    private final SalesAnalyticsService salesAnalyticsService;
 
     @PostMapping("/chat")
     public ChatResponse chat(
             @Valid @RequestBody ChatRequest request,
             Authentication authentication
     ) {
+
         String userEmail = authentication.getName();
         String conversationId = request.conversationId();
 
@@ -34,9 +37,34 @@ public class AiChatController {
             );
         }
 
+        String message = request.message();
+
+        // Route sales analytics queries separately.
+        if (salesAnalyticsService.isAnalyticsQuery(message)) {
+
+            boolean isAdmin = authentication.getAuthorities()
+                    .stream()
+                    .anyMatch(authority ->
+                            authority.getAuthority()
+                                    .equals("ROLE_ADMIN")
+                    );
+
+            if (!isAdmin) {
+                return new ChatResponse(
+                        "Sorry, sales and revenue analytics are available only to administrators."
+                );
+            }
+
+            return new ChatResponse(
+                    salesAnalyticsService.generateReport()
+            );
+        }
+
+        // All existing customer chatbot features remain unchanged.
         String response = aiChatService.chat(
-                request.message(),
-                conversationId
+                message,
+                conversationId,
+                userEmail
         );
 
         return new ChatResponse(response);
@@ -46,6 +74,7 @@ public class AiChatController {
     public ConversationResponse createConversation(
             Authentication authentication
     ) {
+
         String conversationId =
                 authentication.getName() + ":" + UUID.randomUUID();
 
