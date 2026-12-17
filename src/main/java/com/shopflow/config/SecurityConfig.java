@@ -25,16 +25,10 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception{
         http.csrf(httpSecurityCsrfConfigurer -> httpSecurityCsrfConfigurer.disable())
-                .authorizeHttpRequests(authorizationManagerRequestMatcherRegistry ->authorizationManagerRequestMatcherRegistry
-                        .requestMatchers("/api/users","/api/users/login").permitAll()
-                        .requestMatchers(HttpMethod.PUT,"/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/orders/all").hasRole("ADMIN")
-                        .requestMatchers("/favicon.ico").permitAll()
-                        .requestMatchers(
-                                HttpMethod.PUT,
-                                "/api/orders/*/status"
-                        ).hasRole("ADMIN")
+
+                .authorizeHttpRequests(auth -> auth
+
+                        // Public endpoints
                         .requestMatchers(
                                 "/",
                                 "/index.html",
@@ -43,17 +37,41 @@ public class SecurityConfig {
                                 "/js/**",
                                 "/images/**"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+
                         .requestMatchers(
                                 HttpMethod.POST,
+                                "/api/users",
+                                "/api/users/login",
                                 "/api/webhooks/razorpay"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/ai/chat").authenticated()
+
+                        // Products public
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/products",
+                                "/api/products/**"
+                        ).permitAll()
+
+                        // Admin only
+                        .requestMatchers(HttpMethod.PUT, "/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/products/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/users/all").hasRole("ADMIN")
-                        .anyRequest().authenticated())
+                        .requestMatchers(HttpMethod.GET, "/api/orders/all").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/orders/*/status").hasRole("ADMIN")
+
+                        // Authenticated endpoints
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/ai/chat",
+                                "/api/ai/conversations"
+                        ).authenticated()
+
+                        .anyRequest().authenticated()
+                )
+
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
 

@@ -823,6 +823,7 @@
 
 
   // ===== ShopFlow AI Chatbot =====
+
   const aiChatToggle = $("aiChatToggle");
   const aiChatClose = $("aiChatClose");
   const aiChatWindow = $("aiChatWindow");
@@ -831,53 +832,131 @@
   const aiChatMessages = $("aiChatMessages");
   const aiChatSend = $("aiChatSend");
 
+  let aiConversationId = null;
+
+  function getAiConversationStorageKey() {
+    return "shopflow_ai_conversation_" + token();
+  }
+
   aiChatToggle.addEventListener("click", () => {
     aiChatWindow.classList.toggle("open");
-    if (aiChatWindow.classList.contains("open")) aiChatInput.focus();
+
+    if (aiChatWindow.classList.contains("open")) {
+      aiChatInput.focus();
+    }
   });
-  aiChatClose.addEventListener("click", () => aiChatWindow.classList.remove("open"));
+
+  aiChatClose.addEventListener("click", () => {
+    aiChatWindow.classList.remove("open");
+  });
 
   function appendAiMessage(message, sender) {
     const element = document.createElement("div");
     element.className = `ai-message ${sender}`;
     element.textContent = message;
+
     aiChatMessages.appendChild(element);
     aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+
     return element;
   }
 
+  async function createAiConversation() {
+    const result = await api("/api/ai/conversations", {
+      method: "POST"
+    });
+
+    if (!result?.conversationId) {
+      throw new Error("Could not create a new conversation.");
+    }
+
+    aiConversationId = result.conversationId;
+
+    localStorage.setItem(
+      getAiConversationStorageKey(),
+      aiConversationId
+    );
+
+    return aiConversationId;
+  }
+
+  async function getAiConversation() {
+    if (!token()) {
+      throw new Error("Please login first.");
+    }
+
+    if (!aiConversationId) {
+      aiConversationId = localStorage.getItem(
+        getAiConversationStorageKey()
+      );
+    }
+
+    if (!aiConversationId) {
+      await createAiConversation();
+    }
+
+    return aiConversationId;
+  }
+
+  // Send message to Spring Boot AI API
   aiChatForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+
     const message = aiChatInput.value.trim();
+
     if (!message) return;
 
     if (!token()) {
-      appendAiMessage("Please login to chat with ShopFlow AI.", "bot");
+      appendAiMessage("Please login to use ShopFlow AI.", "bot");
       openAuth("login");
       return;
     }
 
-    appendAiMessage(message, "user");
     aiChatInput.value = "";
     aiChatSend.disabled = true;
-    const typingMessage = appendAiMessage("Thinking...", "bot");
+
+    appendAiMessage(message, "user");
+
+    const typingMessage = appendAiMessage(
+      "Thinking...",
+      "bot"
+    );
 
     try {
+      const conversationId = await getAiConversation();
+
       const result = await api("/api/ai/chat", {
         method: "POST",
-        body: JSON.stringify({ message })
+        body: JSON.stringify({
+          message: message,
+          conversationId: conversationId
+        })
       });
+
       typingMessage.remove();
-      appendAiMessage(result?.response || "I couldn't generate a response. Please try again.", "bot");
+
+      if (!result || !result.response) {
+        throw new Error("AI returned an empty response.");
+      }
+
+      appendAiMessage(result.response, "bot");
+
     } catch (error) {
       typingMessage.remove();
-      console.error("ShopFlow AI error:", error);
-      appendAiMessage("Sorry, I couldn't connect to ShopFlow AI. Please try again.", "bot");
+
+      console.error("AI Chat Error:", error);
+
+      appendAiMessage(
+        "Sorry, something went wrong: " + error.message,
+        "bot"
+      );
+
     } finally {
       aiChatSend.disabled = false;
       aiChatInput.focus();
     }
   });
+
 
   // Initial page setup
   updateAuthUI();
