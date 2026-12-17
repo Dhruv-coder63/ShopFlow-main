@@ -2,9 +2,18 @@
 spring:
   mongodb:
     uri: ${MONGODB_URI}
+
   data:
     mongodb:
       auto-index-creation: true
+
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY}
+        chat:
+          model: gemini-2.5-flash
+          temperature: 0.5
 
 server:
   port: 8080

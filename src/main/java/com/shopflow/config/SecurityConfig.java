@@ -49,6 +49,7 @@ public class SecurityConfig {
                                 HttpMethod.POST,
                                 "/api/webhooks/razorpay"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/ai/chat").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/products/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/products/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/users/all").hasRole("ADMIN")

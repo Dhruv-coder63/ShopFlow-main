@@ -61,7 +61,7 @@
     .section-title{font:800 clamp(25px,3vw,34px) Manrope,sans-serif;letter-spacing:-1px;margin-top:5px}
     .section-subtitle{color:var(--muted);font-size:14px;margin-top:5px}
     .text-link{color:var(--brand);font-size:13px;font-weight:800}
-    .category-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:17px}
+    .category-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:17px}
     .category-tile{position:relative;height:190px;border-radius:17px;overflow:hidden;background:#ddd;cursor:pointer}
     .category-tile img{width:100%;height:100%;object-fit:cover;transition:.4s}
     .category-tile:hover img{transform:scale(1.07)}
@@ -189,11 +189,29 @@
     .admin-actions{display:flex;gap:9px;flex-wrap:wrap}
     .toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:200;background:#172033;color:white;padding:12px 18px;border-radius:11px;font-size:12px;box-shadow:var(--shadow);transition:.25s}
     .toast.show{opacity:1;transform:translate(-50%,0)}
-    .product-detail-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center}
     .hidden{display:none!important}
     @media(max-width:1000px){.main-nav{gap:14px}.product-grid{grid-template-columns:repeat(3,1fr)}.stats-grid{grid-template-columns:repeat(3,1fr)}.admin-product-grid,.customer-list{grid-template-columns:repeat(2,1fr)}.footer-grid{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:760px){.header-inner{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 0}.mobile-menu{display:inline-flex}.main-nav{display:none;order:3;width:100%;overflow:auto;padding:5px 0 9px;gap:19px}.main-nav.mobile-open{display:flex}.main-nav .nav-link{white-space:nowrap}.hero{padding:42px 0}.hero-inner{grid-template-columns:1fr}.hero-visual{min-height:240px}.hero-visual img{height:260px}.floating-note{left:5px}.category-grid{grid-template-columns:repeat(2,1fr)}.category-tile{height:155px}.product-grid{grid-template-columns:repeat(2,1fr);gap:12px}.product-image{height:180px}.section{padding:42px 0}.stats-grid{grid-template-columns:repeat(2,1fr)}.admin-product-grid,.customer-list{grid-template-columns:1fr}.admin-hero{align-items:flex-start;flex-direction:column}.footer-grid{gap:20px}}
-    @media(max-width:430px){.container{width:min(100% - 26px,1180px)}.logo{font-size:19px}.user-btn span{display:none}.product-image{height:145px}.product-info{padding:12px}.product-info h3{font-size:13px}.price{font-size:15px}.category-tile{height:130px}.category-tile strong{font-size:14px}.stats-grid{gap:9px}.stat-card{padding:13px}.stat-card strong{font-size:21px}.admin-section{padding:15px}.admin-form-grid{grid-template-columns:1fr}.admin-form-grid .full{grid-column:auto}.product-detail-layout{grid-template-columns:1fr}.hero h1{letter-spacing:-1.5px}}
+    @media(max-width:760px){.header-inner{height:auto;min-height:68px;flex-wrap:wrap;padding:12px 0}.main-nav{order:3;width:100%;overflow:auto;padding:5px 0 9px;gap:19px}.main-nav .nav-link{white-space:nowrap}.hero{padding:42px 0}.hero-inner{grid-template-columns:1fr}.hero-visual{min-height:240px}.hero-visual img{height:260px}.floating-note{left:5px}.category-grid{grid-template-columns:repeat(2,1fr)}.category-tile{height:155px}.product-grid{grid-template-columns:repeat(2,1fr);gap:12px}.product-image{height:180px}.section{padding:42px 0}.stats-grid{grid-template-columns:repeat(2,1fr)}.admin-product-grid,.customer-list{grid-template-columns:1fr}.admin-hero{align-items:flex-start;flex-direction:column}.footer-grid{gap:20px}}
+    @media(max-width:430px){.container{width:min(100% - 26px,1180px)}.logo{font-size:19px}.user-btn span{display:none}.product-image{height:145px}.product-info{padding:12px}.product-info h3{font-size:13px}.price{font-size:15px}.category-tile{height:130px}.category-tile strong{font-size:14px}.stats-grid{gap:9px}.stat-card{padding:13px}.stat-card strong{font-size:21px}.admin-section{padding:15px}.admin-form-grid{grid-template-columns:1fr}.admin-form-grid .full{grid-column:auto}.hero h1{letter-spacing:-1.5px}}
+
+
+    /* ShopFlow AI Assistant */
+    .ai-chat-button{position:fixed;right:24px;bottom:24px;z-index:210;width:60px;height:60px;border:0;border-radius:50%;background:var(--brand);color:#fff;font-size:23px;box-shadow:0 8px 25px rgba(99,91,255,.35);cursor:pointer}
+    .ai-chat-window{position:fixed;right:24px;bottom:96px;z-index:210;width:min(370px,calc(100% - 28px));height:490px;max-height:calc(100dvh - 125px);background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 15px 50px rgba(0,0,0,.18);display:none;flex-direction:column;overflow:hidden}
+    .ai-chat-window.open{display:flex}
+    .ai-chat-header{background:var(--brand);color:#fff;padding:16px;display:flex;align-items:center;justify-content:space-between}
+    .ai-chat-header h3{font:700 16px Manrope;margin:0}.ai-chat-header p{font-size:11px;opacity:.85;margin:4px 0 0}
+    .ai-chat-close{background:transparent;border:0;color:#fff;font-size:20px;cursor:pointer}
+    .ai-chat-messages{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:12px;background:#f8f9fc}
+    .ai-message{max-width:85%;padding:11px 13px;border-radius:13px;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.5}
+    .ai-message.bot{background:#fff;border:1px solid var(--line);align-self:flex-start}
+    .ai-message.user{background:var(--brand);color:#fff;align-self:flex-end}
+    .ai-chat-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
+    .ai-chat-form input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:11px;outline:none;font-size:13px}
+    .ai-chat-form input:focus{border-color:var(--brand)}
+    .ai-chat-form button{width:42px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer}
+    .ai-chat-form button:disabled{opacity:.5;cursor:not-allowed}
+    @media(max-width:430px){.ai-chat-button{right:16px;bottom:16px}.ai-chat-window{right:14px;bottom:85px}}
   </style>
 </head>
 <body>
@@ -206,7 +224,6 @@
       <a href="#" class="nav-link" data-category="Men">Men</a>
       <a href="#" class="nav-link" data-category="Women">Women</a>
       <a href="#" class="nav-link" data-category="Shoes">Footwear</a>
-      <a href="#" class="nav-link" data-category="Laptop">Laptops</a>
       <a href="#" class="nav-link" data-category="Accessories">Accessories</a>
       <a href="#" class="nav-link hidden" id="adminNav" data-page="admin">Admin</a>
     </nav>
@@ -282,7 +299,7 @@
         <div class="stat-card"><div class="stat-top"><span>Total customers</span><span class="stat-icon"><i class="fa-solid fa-users"></i></span></div><strong id="totalCustomers">0</strong></div>
         <div class="stat-card"><div class="stat-top"><span>Total orders</span><span class="stat-icon"><i class="fa-solid fa-receipt"></i></span></div><strong id="totalOrders">0</strong></div>
         <div class="stat-card"><div class="stat-top"><span>Pending orders</span><span class="stat-icon"><i class="fa-regular fa-clock"></i></span></div><strong id="pendingOrders">0</strong></div>
-        <div class="stat-card"><div class="stat-top"><span>Delivered orders</span><span class="stat-icon"><i class="fa-solid fa-truck-fast"></i></span></div><strong id="deliveredOrders">0</strong></div>
+        <div class="stat-card"><div class="stat-top"><span>Successful revenue</span><span class="stat-icon"><i class="fa-solid fa-indian-rupee-sign"></i></span></div><strong id="totalRevenue">₹0.00</strong></div>
       </div>
 
       <section class="admin-section">
@@ -293,7 +310,7 @@
             <div class="form-field"><label for="adminProductName">Product name</label><input id="adminProductName" required maxlength="120" placeholder="e.g. Classic Hoodie"></div>
             <div class="form-field"><label for="adminProductCategory">Category</label><input id="adminProductCategory" required placeholder="Men, Women, Shoes, Accessories..."></div>
             <div class="form-field"><label for="adminProductPrice">Price (₹)</label><input id="adminProductPrice" type="number" min="0.01" step="0.01" required></div>
-            <div class="form-field"><label for="adminProductQuantity">Stock quantity</label><input id="adminProductQuantity" type="number" min="1" step="1" required></div>
+            <div class="form-field"><label for="adminProductQuantity">Stock quantity</label><input id="adminProductQuantity" type="number" min="0" step="1" required></div>
             <div class="form-field full"><label for="adminProductDescription">Description</label><textarea id="adminProductDescription" required placeholder="Describe the product..."></textarea></div>
             <div class="form-field full"><label for="adminProductImage">Image URL (optional)</label><input id="adminProductImage" type="url" placeholder="https://..."></div>
           </div>
@@ -309,7 +326,7 @@
 
       <section class="admin-section">
         <div class="admin-section-head"><div><h2>Manage orders</h2><p>Review orders and update their fulfilment status.</p></div><input class="admin-search" id="orderSearch" placeholder="Search order ID or customer ID..."></div>
-        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Order status</th><th>Update</th></tr></thead><tbody id="adminOrdersList"><tr><td colspan="5">Open dashboard to load orders.</td></tr></tbody></table></div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Order status</th><th>Payment</th><th>Update</th></tr></thead><tbody id="adminOrdersList"><tr><td colspan="6">Open dashboard to load orders.</td></tr></tbody></table></div>
       </section>
 
       <section class="admin-section">
@@ -350,7 +367,10 @@
   <div class="modal">
     <div class="modal-head"><div><div class="kicker">Almost yours</div><h2>Delivery details</h2></div><button class="close-btn" data-close="checkoutModal"><i class="fa-solid fa-xmark"></i></button></div>
     <form id="checkoutForm">
-      <p style="font-size:13px;color:var(--muted);margin:0 0 18px">Your order will be created under your signed-in account. Complete the secure payment to confirm your purchase.</p>
+      <div class="form-field"><label>Full name</label><input id="customerName" required autocomplete="name"></div>
+      <div class="form-field"><label>Contact number</label><input id="customerPhone" type="tel" required autocomplete="tel"></div>
+      <div class="form-field"><label>Delivery address</label><textarea id="customerAddress" required autocomplete="street-address"></textarea></div>
+      <div class="form-field"><label>Landmark</label><input id="customerLandmark" required></div>
       <div class="total-line"><span>Order total</span><span id="checkoutTotal">₹0.00</span></div>
       <button class="btn" style="width:100%" type="submit">Place order & pay <i class="fa-solid fa-lock"></i></button>
       <p class="message" id="checkoutMessage"></p>
@@ -364,6 +384,26 @@
 <div class="modal-wrap" id="successModal">
   <div class="modal" style="text-align:center"><div style="font-size:52px;color:var(--green);margin:10px"><i class="fa-solid fa-circle-check"></i></div><h2 style="font:800 23px Manrope">Payment successful!</h2><p style="color:var(--muted);font-size:13px;margin:10px 0 22px">Your order has been placed. You can track it in My Orders.</p><button class="btn" id="successOrdersBtn">View my orders</button></div>
 </div>
+
+<!-- ShopFlow AI Assistant -->
+<button class="ai-chat-button" id="aiChatToggle" aria-label="Open AI assistant" type="button">
+  <i class="fa-solid fa-robot"></i>
+</button>
+<section class="ai-chat-window" id="aiChatWindow" aria-label="ShopFlow AI chat">
+  <div class="ai-chat-header">
+    <div><h3><i class="fa-solid fa-robot"></i> ShopFlow AI</h3><p>Your personal shopping assistant</p></div>
+    <button class="ai-chat-close" id="aiChatClose" aria-label="Close chat" type="button"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+  <div class="ai-chat-messages" id="aiChatMessages" aria-live="polite">
+    <div class="ai-message bot">Hi! Welcome to ShopFlow. 👋
+      How can I help you with your shopping today?</div>
+  </div>
+  <form class="ai-chat-form" id="aiChatForm">
+    <input type="text" id="aiChatInput" placeholder="Ask me anything..." maxlength="1000" required autocomplete="off" aria-label="Your message">
+    <button type="submit" id="aiChatSend" aria-label="Send message"><i class="fa-solid fa-paper-plane"></i></button>
+  </form>
+</section>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -372,7 +412,7 @@
 
   // Keep the Razorpay KEY ID (public test/live key) from your existing frontend here.
   // Never put the Razorpay KEY SECRET in browser JavaScript.
-  const RAZORPAY_KEY_ID = "rzp_test_UAPZYQXmGtx4BL";
+  const RAZORPAY_KEY_ID = "PASTE_YOUR_RAZORPAY_KEY_ID_HERE";
   const API_BASE = ""; // Same-origin Spring Boot static hosting.
   const FALLBACK_IMAGE = "https://placehold.co/600x600/f0f1f5/7b8190?text=ShopFlow";
 
@@ -397,15 +437,8 @@
   async function api(path, options = {}) {
     const response = await fetch(API_BASE + path, {...options, headers:{...authHeaders(options.body !== undefined), ...(options.headers || {})}});
     if (!response.ok) {
-      const raw = await response.text().catch(() => "");
-      let message = raw || `Request failed (${response.status})`;
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          message = parsed.message || Object.entries(parsed).map(([key,value]) => `${key}: ${value}`).join("; ") || message;
-        }
-      } catch (_) {}
-      throw new Error(message);
+      const message = await response.text().catch(() => "");
+      throw new Error(message || `Request failed (${response.status})`);
     }
     if (response.status === 204) return null;
     const text = await response.text();
@@ -427,8 +460,7 @@
     try {
       const part = token()?.split(".")[1]; if (!part) return "";
       const normalized = part.replace(/-/g,"+").replace(/_/g,"/");
-      const padded = normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=");
-      return JSON.parse(atob(padded)).role || "";
+      return JSON.parse(atob(normalized)).role || "";
     } catch { return ""; }
   }
   function updateAuthUI() {
@@ -445,7 +477,7 @@
     return `<article class="product-card">
       <div class="product-image"><img src="${escapeHtml(image)}" alt="${escapeHtml(product.name)}" onerror="this.src='${FALLBACK_IMAGE}'"><span class="product-tag">${escapeHtml(product.category || "Collection")}</span></div>
       <div class="product-info"><div class="product-category">${escapeHtml(product.category || "ShopFlow")}</div><h3 title="${escapeHtml(product.name)}">${escapeHtml(product.name)}</h3><p class="product-desc">${escapeHtml(product.description || "Discover this item from ShopFlow.")}</p>
-        <div class="product-bottom"><span class="price">${money(product.price)}</span><button class="add-btn" data-add="${escapeHtml(product.id)}" aria-label="Add ${escapeHtml(product.name)} to cart" ${Number(product.quantity ?? 0) <= 0 ? "disabled title=\"Out of stock\"" : ""}><i class="fa-solid fa-plus"></i></button></div>
+        <div class="product-bottom"><span class="price">${money(product.price)}</span><button class="add-btn" data-add="${escapeHtml(product.id)}" aria-label="Add ${escapeHtml(product.name)} to cart"><i class="fa-solid fa-plus"></i></button></div>
         <button class="text-link" style="margin-top:12px;border:0;background:none" data-details="${escapeHtml(product.id)}">View details <i class="fa-solid fa-arrow-right"></i></button>
       </div></article>`;
   }
@@ -485,9 +517,9 @@
   }
   function openProductDetails(id) {
     const p = products[id]; if (!p) return;
-    $("productDetails").innerHTML = `<div class="product-detail-layout">
+    $("productDetails").innerHTML = `<div style="display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center">
       <img src="${escapeHtml(p.image || FALLBACK_IMAGE)}" onerror="this.src='${FALLBACK_IMAGE}'" alt="${escapeHtml(p.name)}" style="width:100%;max-height:340px;object-fit:cover;border-radius:14px">
-      <div><div class="kicker">${escapeHtml(p.category)}</div><h2 style="font:800 25px Manrope;margin:8px 0">${escapeHtml(p.name)}</h2><div style="font:800 23px Manrope;color:var(--brand);margin:12px 0">${money(p.price)}</div><p style="font-size:13px;color:var(--muted);margin-bottom:14px">${escapeHtml(p.description)}</p><p style="font-size:12px;color:var(--muted);margin-bottom:18px">Available stock: ${Number(p.quantity ?? 0)}</p><button class="btn" data-add="${escapeHtml(p.id)}" ${Number(p.quantity ?? 0) <= 0 ? "disabled" : ""}><i class="fa-solid fa-bag-shopping"></i> Add to bag</button></div>
+      <div><div class="kicker">${escapeHtml(p.category)}</div><h2 style="font:800 25px Manrope;margin:8px 0">${escapeHtml(p.name)}</h2><div style="font:800 23px Manrope;color:var(--brand);margin:12px 0">${money(p.price)}</div><p style="font-size:13px;color:var(--muted);margin-bottom:14px">${escapeHtml(p.description)}</p><p style="font-size:12px;color:var(--muted);margin-bottom:18px">Available stock: ${Number(p.quantity ?? 0)}</p><button class="btn" data-add="${escapeHtml(p.id)}"><i class="fa-solid fa-bag-shopping"></i> Add to bag</button></div>
     </div>`;
     openModal("productModal");
   }
@@ -534,11 +566,8 @@
   }
   async function clearCart() {
     if (!cart.length) return;
-    try {
-      const result = await api("/api/cart", {method:"DELETE"});
-      setCartFromResponse(result);
-      toast("Bag cleared.");
-    } catch(error){toast(error.message);}
+    try { await api("/api/cart",{method:"DELETE"});cart=[];renderCart();toast("Bag cleared."); }
+    catch(error){toast(error.message);}
   }
   function openAuth(mode="login") {
     $("authMessage").textContent="";
@@ -554,13 +583,9 @@
     $("myOrdersContainer").innerHTML='<div class="empty-state">Loading your orders...</div>';
     try {
       const orders = await api("/api/orders");
-      if (!Array.isArray(orders) || !orders.length) {$("myOrdersContainer").innerHTML='<div class="empty-state">You have no orders yet. Your next favourite find is waiting.</div>';return;}
-      const ordersWithPayments = await Promise.all(orders.map(async order => {
-        try { return {...order, paymentStatus:(await api(`/api/payments/order/${encodeURIComponent(order.id)}`))?.status || "NOT_INITIATED"}; }
-        catch (_) { return {...order, paymentStatus:"NOT_INITIATED"}; }
-      }));
-      $("myOrdersContainer").innerHTML=ordersWithPayments.map(order=>{
-        const paymentStatus=order.paymentStatus;
+      if (!orders.length) {$("myOrdersContainer").innerHTML='<div class="empty-state">You have no orders yet. Your next favourite find is waiting.</div>';return;}
+      $("myOrdersContainer").innerHTML=orders.map(order=>{
+        const paymentStatus=order.paymentStatus || "PENDING";
         const steps=["PENDING","CONFIRMED","SHIPPED","DELIVERED"];
         const index=steps.indexOf(order.status);
         const tracking=order.status==="CANCELLED" ? `<span class="status-pill failed">CANCELLED</span>` :
@@ -569,7 +594,7 @@
           ${tracking}<div class="order-items">${(order.items||[]).map(i=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:3px 0"><span>${escapeHtml(i.productName)} × ${i.quantity}</span><strong>${money(i.price*i.quantity)}</strong></div>`).join("")}</div>
           <div class="order-top"><strong>Total ${money(order.totalAmount)}</strong><span class="status-pill">${escapeHtml(order.status)}</span></div>
           <div class="order-actions"><button class="btn secondary small" data-order-details="${escapeHtml(order.id)}">View details</button>
-          ${paymentStatus!=="SUCCESS" && order.status==="PENDING"?`<button class="btn small" data-retry="${escapeHtml(order.id)}">${paymentStatus==="FAILED"?"Retry payment":"Pay now"}</button>`:""}
+          ${paymentStatus==="FAILED" && order.status==="PENDING"?`<button class="btn small" data-retry="${escapeHtml(order.id)}">Retry payment</button>`:""}
           ${order.status==="PENDING"?`<button class="btn danger small" data-cancel="${escapeHtml(order.id)}">Cancel order</button>`:""}</div></article>`;
       }).join("");
     } catch(error){$("myOrdersContainer").innerHTML=`<div class="empty-state">Unable to load orders: ${escapeHtml(error.message)}</div>`;}
@@ -599,6 +624,7 @@
           closeModal("checkoutModal");closeCart();openModal("successModal");cart=[];renderCart();await loadMyOrders();
         } catch(error){toast("Payment verification: "+error.message);}
       },
+      prefill:{name:$("customerName")?.value||"",contact:$("customerPhone")?.value||""},
       theme:{color:"#635bff"},
       modal:{ondismiss:function(){toast("Payment window closed. Check your order status before retrying.");}}
     };
@@ -670,12 +696,12 @@
     catch(error){toast(error.message);}
   }
   async function loadAdminOrders() {
-    $("adminOrdersList").innerHTML='<tr><td colspan="5">Loading orders...</td></tr>';
+    $("adminOrdersList").innerHTML='<tr><td colspan="6">Loading orders...</td></tr>';
     try {
       allOrdersCache=await api("/api/orders/all");
       updateAdminStats();
       renderAdminOrders();
-    } catch(error){$("adminOrdersList").innerHTML=`<tr><td colspan="5">${escapeHtml(error.message)}</td></tr>`;}
+    } catch(error){$("adminOrdersList").innerHTML=`<tr><td colspan="6">${escapeHtml(error.message)}</td></tr>`;}
   }
   function renderAdminOrders() {
     const query=($("orderSearch").value||"").toLowerCase();
@@ -684,8 +710,9 @@
       <td><strong>${escapeHtml(String(o.id).slice(-10))}</strong><br><small style="color:var(--muted)">${escapeHtml(o.id)}</small></td>
       <td>${escapeHtml(o.userId)}</td><td><strong>${money(o.totalAmount)}</strong></td>
       <td><span class="status-pill ${o.status==="DELIVERED"?"success":o.status==="CANCELLED"?"failed":"pending"}">${escapeHtml(o.status)}</span></td>
+      <td>${escapeHtml(o.paymentStatus||"Check details")}</td>
       <td><div style="display:flex;gap:6px;align-items:center"><select id="status-${escapeHtml(o.id)}">${["PENDING","CONFIRMED","SHIPPED","DELIVERED"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><button class="mini-btn" data-update-order="${escapeHtml(o.id)}">Save</button></div></td>
-    </tr>`).join(""):'<tr><td colspan="5">No matching orders.</td></tr>';
+    </tr>`).join(""):'<tr><td colspan="6">No matching orders.</td></tr>';
   }
   async function updateOrderStatus(id) {
     const status=$("status-"+id).value;
@@ -706,7 +733,9 @@
     $("totalProducts").textContent=Object.keys(products).length;
     $("totalOrders").textContent=allOrdersCache.length;
     $("pendingOrders").textContent=allOrdersCache.filter(o=>o.status==="PENDING").length;
-    $("deliveredOrders").textContent=allOrdersCache.filter(o=>o.status==="DELIVERED").length;
+    // The Order API may not expose paymentStatus. Revenue is only counted where SUCCESS is explicitly present.
+    const revenue=allOrdersCache.filter(o=>o.paymentStatus==="SUCCESS").reduce((sum,o)=>sum+Number(o.totalAmount||0),0);
+    $("totalRevenue").textContent=money(revenue);
   }
   async function openAdminDashboard() {
     if(!["ADMIN","ROLE_ADMIN"].includes(getRole())){toast("Admin access required.");return;}
@@ -730,8 +759,8 @@
     const cancel=event.target.closest("[data-cancel]");
     const orderDetails=event.target.closest("[data-order-details]");
     const retry=event.target.closest("[data-retry]");
-    if(pageLink){event.preventDefault();const p=pageLink.dataset.page;if(p==="home")showPage("homePage");else if(p==="orders"){if(!token()){openAuth();return;}showPage("ordersPage");loadMyOrders();}else if(p==="admin")openAdminDashboard();else if(p==="allProductsPage"||p==="allProducts")showPage("allProductsPage");document.querySelector(".main-nav").classList.remove("mobile-open");return;}
-    if(categoryLink){event.preventDefault();openCategory(categoryLink.dataset.category);document.querySelector(".main-nav").classList.remove("mobile-open");return;}
+    if(pageLink){event.preventDefault();const p=pageLink.dataset.page;if(p==="home")showPage("homePage");else if(p==="orders"){if(!token()){openAuth();return;}showPage("ordersPage");loadMyOrders();}else if(p==="admin")openAdminDashboard();else if(p==="allProductsPage"||p==="allProducts")showPage("allProductsPage");return;}
+    if(categoryLink){event.preventDefault();openCategory(categoryLink.dataset.category);return;}
     if(add){event.preventDefault();await addToCart(add.dataset.add);return;}
     if(details){event.preventDefault();openProductDetails(details.dataset.details);return;}
     if(qty){const item=cart.find(i=>i.id===qty.dataset.qty);if(item)await changeQuantity(item.id,item.quantity+Number(qty.dataset.delta));return;}
@@ -788,8 +817,67 @@
     renderProductGrid("allProducts",Object.values(products).filter(p=>`${p.name} ${p.category} ${p.description}`.toLowerCase().includes(q)));
   });
   document.querySelectorAll("[data-scroll]").forEach(btn=>btn.addEventListener("click",()=>$(btn.dataset.scroll).scrollIntoView({behavior:"smooth"})));
+  document.querySelectorAll("[data-close]").forEach(btn=>btn.addEventListener("click",()=>closeModal(btn.dataset.close)));
   document.querySelectorAll(".modal-wrap").forEach(modal=>modal.addEventListener("click",e=>{if(e.target===modal)closeModal(modal.id);}));
   $("mobileMenu").addEventListener("click",()=>document.querySelector(".main-nav").classList.toggle("mobile-open"));
+
+
+  // ===== ShopFlow AI Chatbot =====
+  const aiChatToggle = $("aiChatToggle");
+  const aiChatClose = $("aiChatClose");
+  const aiChatWindow = $("aiChatWindow");
+  const aiChatForm = $("aiChatForm");
+  const aiChatInput = $("aiChatInput");
+  const aiChatMessages = $("aiChatMessages");
+  const aiChatSend = $("aiChatSend");
+
+  aiChatToggle.addEventListener("click", () => {
+    aiChatWindow.classList.toggle("open");
+    if (aiChatWindow.classList.contains("open")) aiChatInput.focus();
+  });
+  aiChatClose.addEventListener("click", () => aiChatWindow.classList.remove("open"));
+
+  function appendAiMessage(message, sender) {
+    const element = document.createElement("div");
+    element.className = `ai-message ${sender}`;
+    element.textContent = message;
+    aiChatMessages.appendChild(element);
+    aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+    return element;
+  }
+
+  aiChatForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const message = aiChatInput.value.trim();
+    if (!message) return;
+
+    if (!token()) {
+      appendAiMessage("Please login to chat with ShopFlow AI.", "bot");
+      openAuth("login");
+      return;
+    }
+
+    appendAiMessage(message, "user");
+    aiChatInput.value = "";
+    aiChatSend.disabled = true;
+    const typingMessage = appendAiMessage("Thinking...", "bot");
+
+    try {
+      const result = await api("/api/ai/chat", {
+        method: "POST",
+        body: JSON.stringify({ message })
+      });
+      typingMessage.remove();
+      appendAiMessage(result?.response || "I couldn't generate a response. Please try again.", "bot");
+    } catch (error) {
+      typingMessage.remove();
+      console.error("ShopFlow AI error:", error);
+      appendAiMessage("Sorry, I couldn't connect to ShopFlow AI. Please try again.", "bot");
+    } finally {
+      aiChatSend.disabled = false;
+      aiChatInput.focus();
+    }
+  });
 
   // Initial page setup
   updateAuthUI();
