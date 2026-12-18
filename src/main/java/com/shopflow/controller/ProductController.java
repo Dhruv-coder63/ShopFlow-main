@@ -5,6 +5,7 @@ import com.shopflow.dto.ProductRequest;
 import com.shopflow.dto.ProductResponse;
 import com.shopflow.entity.Product;
 import com.shopflow.service.ProductService;
+import com.shopflow.service.ProductRecommendationService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,9 +20,11 @@ import java.util.Optional;
 @RequestMapping("/api/products")
 public class ProductController {
     private final ProductService productService;
+    private final ProductRecommendationService recommendationService;
 
-    public ProductController(ProductService productService) {
+    public ProductController(ProductService productService, ProductRecommendationService recommendationService) {
         this.productService = productService;
+        this.recommendationService = recommendationService;
     }
     @PostMapping
     public ResponseEntity<ProductResponse> createProduct(@Valid @RequestBody ProductRequest request){
@@ -40,6 +43,10 @@ public class ProductController {
         return ResponseEntity.ok(
                 productService.getProductById(id)
         );
+    }
+    @GetMapping("/{id}/recommendations")
+    public ResponseEntity<List<Product>> getRecommendations(@PathVariable String id) {
+        return ResponseEntity.ok(recommendationService.recommend(id));
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteProduct(@PathVariable String id){

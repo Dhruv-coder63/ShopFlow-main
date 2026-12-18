@@ -33,6 +33,8 @@ public class SecurityConfig {
                                 "/",
                                 "/index.html",
                                 "/favicon.ico",
+                                "/robots.txt",
+                                "/sitemap.xml",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**"

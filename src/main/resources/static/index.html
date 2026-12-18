@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101827">
   <title>ShopFlow | Modern Store</title>
+  <meta name="description" content="Discover clothing, accessories and everyday essentials at ShopFlow. Find your next favourite with personalized product picks.">
+  <meta name="robots" content="index,follow">
+  <meta name="google-site-verification" content="__GOOGLE_SITE_VERIFICATION__">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -417,7 +420,7 @@
 
   // Keep the Razorpay KEY ID (public test/live key) from your existing frontend here.
   // Never put the Razorpay KEY SECRET in browser JavaScript.
-  const RAZORPAY_KEY_ID = "PASTE_YOUR_RAZORPAY_KEY_ID_HERE";
+  const RAZORPAY_KEY_ID = "rzp_test_UAPZYQXmGtx4BL";
   const API_BASE = ""; // Same-origin Spring Boot static hosting.
   const FALLBACK_IMAGE = "https://placehold.co/600x600/f0f1f5/7b8190?text=ShopFlow";
 
@@ -523,11 +526,29 @@
   }
   function openProductDetails(id) {
     const p = products[id]; if (!p) return;
+    const related = Object.values(products).filter(item => item.id !== p.id && Number(item.quantity) > 0)
+      .map(item => {
+        const sameCategory = item.category && p.category && item.category.toLowerCase() === p.category.toLowerCase();
+        const sameBrand = item.brand && p.brand && item.brand.toLowerCase() === p.brand.toLowerCase();
+        const sourceWords = `${p.name} ${p.description} ${p.category} ${p.brand || ""}`.toLowerCase().match(/[a-z0-9]+/g) || [];
+        const candidateText = `${item.name} ${item.description} ${item.category} ${item.brand || ""}`.toLowerCase();
+        const overlap = [...new Set(sourceWords)].filter(word => word.length > 2 && candidateText.includes(word)).length;
+        return {item, score: (sameCategory ? 5 : 0) + (sameBrand ? 3 : 0) + overlap};
+      }).filter(entry => entry.score > 0).sort((a,b) => b.score - a.score).slice(0,4).map(entry => entry.item);
+    const renderRecommendations = items => items.length ? `<section data-recommendations-for="${escapeHtml(p.id)}" style="margin-top:28px"><div class="section-head"><div><div class="kicker">AI picks</div><h3 class="section-title" style="font-size:23px">You may also like</h3><p class="section-subtitle">Related finds picked for this product</p></div></div><div class="product-grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">${items.map(productCard).join("")}</div></section>` : "";
     $("productDetails").innerHTML = `<div style="display:grid;grid-template-columns: minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:center">
       <img src="${escapeHtml(p.image || FALLBACK_IMAGE)}" onerror="this.src='${FALLBACK_IMAGE}'" alt="${escapeHtml(p.name)}" style="width:100%;max-height:340px;object-fit:cover;border-radius:14px">
       <div><div class="kicker">${escapeHtml(p.category)}</div><h2 style="font:800 25px Manrope;margin:8px 0">${escapeHtml(p.name)}</h2><div style="font:800 23px Manrope;color:var(--brand);margin:12px 0">${money(p.price)}</div><p style="font-size:13px;color:var(--muted);margin-bottom:14px">${escapeHtml(p.description)}</p><p style="font-size:12px;color:var(--muted);margin-bottom:18px">Available stock: ${Number(p.quantity ?? 0)}</p><button class="btn" data-add="${escapeHtml(p.id)}"><i class="fa-solid fa-bag-shopping"></i> Add to bag</button></div>
-    </div>`;
+    </div>${renderRecommendations(related)}`;
     openModal("productModal");
+    api(`/api/products/${encodeURIComponent(p.id)}/recommendations`, {auth:false})
+      .then(items => {
+        if ($("productModal").classList.contains("open") && $("productDetails").querySelector(`[data-recommendations-for="${CSS.escape(p.id)}"]`)) {
+          const section = $("productDetails").querySelector(`[data-recommendations-for="${CSS.escape(p.id)}"]`);
+          if (items.length) section.outerHTML = renderRecommendations(items);
+          else section.remove();
+        }
+      }).catch(error => console.warn("AI recommendations unavailable; showing catalog matches:", error));
   }
   async function addToCart(productId) {
     if (!token()) { toast("Please login to add items to your bag."); openAuth("login"); return; }
