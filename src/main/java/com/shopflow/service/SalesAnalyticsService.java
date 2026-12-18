@@ -11,13 +11,13 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,19 +25,25 @@ public class SalesAnalyticsService {
 
     private final OrderRepository orderRepository;
 
-    private static final ZoneId ZONE = ZoneId.of("Asia/Kolkata");
+    private static final ZoneId INDIA_ZONE =
+            ZoneId.of("Asia/Kolkata");
 
     private static final DateTimeFormatter DATE_FORMAT =
-            DateTimeFormatter.ofPattern("dd MMM yyyy, hh:mm a")
-                    .withZone(ZONE);
+            DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm");
 
-    // Identify sales and order analytics questions.
+    // Detect sales analytics questions.
     public boolean isAnalyticsQuery(String message) {
+
+        if (message == null || message.isBlank()) {
+            return false;
+        }
 
         String text = message.toLowerCase();
 
         return text.contains("revenue")
                 || text.contains("sales")
+                || text.contains("sales report")
+                || text.contains("analytics")
                 || text.contains("total orders")
                 || text.contains("how many orders")
                 || text.contains("pending orders")
@@ -46,228 +52,212 @@ public class SalesAnalyticsService {
                 || text.contains("completed orders")
                 || text.contains("delivered orders")
                 || text.contains("best selling")
-                || text.contains("best-selling")
-                || text.contains("top selling")
+                || text.contains("bestselling")
+                || text.contains("average order value")
                 || text.contains("recent orders")
-                || text.contains("average order")
-                || text.contains("order value")
-                || text.contains("aov");
+                || text.contains("monthly sales")
+                || text.contains("today's revenue")
+                || text.contains("today revenue");
     }
 
-    // Generate complete sales analytics report.
-    public String generateReport() {
+    // Only successfully paid and non-cancelled orders count as revenue.
+    private boolean isRevenueOrder(Order order) {
 
-        List<Order> allOrders = orderRepository.findAll();
-
-        List<Order> revenueOrders = allOrders.stream()
-                .filter(this::isRevenueEligible)
-                .toList();
-
-        double totalRevenue = calculateRevenue(revenueOrders);
-
-        long pendingOrders = countByStatus(
-                allOrders, OrderStatus.PENDING
-        );
-
-        long cancelledOrders = countByStatus(
-                allOrders, OrderStatus.CANCELLED
-        );
-
-        long completedOrders = countByStatus(
-                allOrders, OrderStatus.DELIVERED
-        );
-
-        LocalDate today = LocalDate.now(ZONE);
-
-        LocalDate firstDayOfMonth = today.withDayOfMonth(1);
-
-        double todayRevenue = revenueOrders.stream()
-                .filter(order -> isOnDate(order, today))
-                .mapToDouble(this::getOrderAmount)
-                .sum();
-
-        double monthlyRevenue = revenueOrders.stream()
-                .filter(order -> isOnOrAfterDate(
-                        order, firstDayOfMonth
-                ))
-                .mapToDouble(this::getOrderAmount)
-                .sum();
-
-        double averageOrderValue = revenueOrders.isEmpty()
-                ? 0.0
-                : totalRevenue / revenueOrders.size();
-
-        String bestSellingProduct =
-                getBestSellingProduct(revenueOrders);
-
-        String recentOrders = getRecentOrders(allOrders);
-
-        return """
-                SHOPFLOW SALES & REVENUE ANALYTICS
-
-                1. TOTAL SALES REVENUE
-                ₹%.2f
-
-                2. TOTAL ORDERS
-                %d
-
-                3. PENDING ORDERS
-                %d
-
-                4. CANCELLED ORDERS
-                %d
-
-                5. COMPLETED ORDERS (DELIVERED)
-                %d
-
-                6. TODAY'S REVENUE
-                ₹%.2f
-
-                7. THIS MONTH'S REVENUE
-                ₹%.2f
-
-                8. BEST-SELLING PRODUCT
-                %s
-
-                9. AVERAGE ORDER VALUE
-                ₹%.2f
-
-                10. RECENT ORDERS
-                %s
-
-                REVENUE CALCULATION:
-                - Only successfully paid orders are included.
-                - Refunded payments are excluded.
-                - Cancelled orders are excluded.
-                - Revenue is calculated using the order total amount.
-                - All dates use India Standard Time.
-                """.formatted(
-                totalRevenue,
-                allOrders.size(),
-                pendingOrders,
-                cancelledOrders,
-                completedOrders,
-                todayRevenue,
-                monthlyRevenue,
-                bestSellingProduct,
-                averageOrderValue,
-                recentOrders
-        );
-    }
-
-    // Only successfully paid, non-cancelled orders count as revenue.
-    private boolean isRevenueEligible(Order order) {
-
-        return order != null
-                && order.getPaymentStatus() == PaymentStatus.SUCCESS
-                && order.getPaymentStatus() != PaymentStatus.REFUNDED
+        return order.getPaymentStatus() == PaymentStatus.SUCCESS
                 && order.getStatus() != OrderStatus.CANCELLED;
     }
 
-    private double calculateRevenue(List<Order> orders) {
+    private double getRevenue(List<Order> orders) {
 
         return orders.stream()
-                .mapToDouble(this::getOrderAmount)
+                .filter(this::isRevenueOrder)
+                .mapToDouble(order ->
+                        order.getTotalAmount() != null
+                                ? order.getTotalAmount()
+                                : 0.0
+                )
                 .sum();
     }
 
-    private double getOrderAmount(Order order) {
+    // Generate complete admin sales report.
+    public String generateReport() {
 
-        return order.getTotalAmount() == null
-                ? 0.0
-                : order.getTotalAmount();
-    }
+        List<Order> orders = orderRepository.findAll();
 
-    private long countByStatus(
-            List<Order> orders,
-            OrderStatus status
-    ) {
-
-        return orders.stream()
-                .filter(order -> order.getStatus() == status)
-                .count();
-    }
-
-    private boolean isOnDate(Order order, LocalDate date) {
-
-        if (order.getCreatedAt() == null) {
-            return false;
+        if (orders.isEmpty()) {
+            return "No orders found. Sales analytics are currently unavailable.";
         }
 
-        return order.getCreatedAt()
-                .atZone(ZONE)
-                .toLocalDate()
-                .equals(date);
-    }
-
-    private boolean isOnOrAfterDate(
-            Order order,
-            LocalDate date
-    ) {
-
-        if (order.getCreatedAt() == null) {
-            return false;
-        }
-
-        LocalDate orderDate = order.getCreatedAt()
-                .atZone(ZONE)
-                .toLocalDate();
-
-        return !orderDate.isBefore(date);
-    }
-
-    // Find the product with the highest sold quantity.
-    private String getBestSellingProduct(List<Order> orders) {
-
-        Map<String, Integer> productSales = orders.stream()
-                .filter(order -> order.getItems() != null)
-                .flatMap(order -> order.getItems().stream())
-                .filter(Objects::nonNull)
-                .filter(item -> item.getProductName() != null)
-                .filter(item -> item.getQuantity() != null)
-                .collect(Collectors.groupingBy(
-                        OrderItem::getProductName,
-                        Collectors.summingInt(OrderItem::getQuantity)
-                ));
-
-        return productSales.entrySet().stream()
-                .max(Map.Entry.comparingByValue())
-                .map(entry -> entry.getKey()
-                        + " | Units Sold: "
-                        + entry.getValue())
-                .orElse("No successfully paid product sales found.");
-    }
-
-    // Show the latest five orders.
-    private String getRecentOrders(List<Order> orders) {
-
-        List<Order> recentOrders = orders.stream()
-                .sorted(
-                        Comparator.comparing(
-                                Order::getCreatedAt,
-                                Comparator.nullsLast(
-                                        Comparator.reverseOrder()
-                                )
-                        )
-                )
-                .limit(5)
+        List<Order> paidOrders = orders.stream()
+                .filter(this::isRevenueOrder)
                 .toList();
 
-        if (recentOrders.isEmpty()) {
-            return "No orders found.";
+        double totalRevenue = getRevenue(orders);
+
+        long totalOrders = orders.size();
+
+        long pendingOrders = orders.stream()
+                .filter(order ->
+                        order.getStatus() == OrderStatus.PENDING)
+                .count();
+
+        long cancelledOrders = orders.stream()
+                .filter(order ->
+                        order.getStatus() == OrderStatus.CANCELLED)
+                .count();
+
+        long completedOrders = orders.stream()
+                .filter(order ->
+                        order.getStatus() == OrderStatus.DELIVERED)
+                .count();
+
+        // Today's revenue using Indian Standard Time.
+        LocalDate today = LocalDate.now(INDIA_ZONE);
+
+        Instant todayStart = today.atStartOfDay(INDIA_ZONE)
+                .toInstant();
+
+        Instant tomorrowStart = today.plusDays(1)
+                .atStartOfDay(INDIA_ZONE)
+                .toInstant();
+
+        double todayRevenue = paidOrders.stream()
+                .filter(order -> order.getCreatedAt() != null)
+                .filter(order ->
+                        !order.getCreatedAt().isBefore(todayStart)
+                                && order.getCreatedAt().isBefore(tomorrowStart))
+                .mapToDouble(order ->
+                        order.getTotalAmount() != null
+                                ? order.getTotalAmount()
+                                : 0.0
+                )
+                .sum();
+
+        // Current month's revenue.
+        YearMonth currentMonth = YearMonth.now(INDIA_ZONE);
+
+        Instant monthStart = currentMonth.atDay(1)
+                .atStartOfDay(INDIA_ZONE)
+                .toInstant();
+
+        Instant nextMonthStart = currentMonth.plusMonths(1)
+                .atDay(1)
+                .atStartOfDay(INDIA_ZONE)
+                .toInstant();
+
+        double monthlyRevenue = paidOrders.stream()
+                .filter(order -> order.getCreatedAt() != null)
+                .filter(order ->
+                        !order.getCreatedAt().isBefore(monthStart)
+                                && order.getCreatedAt().isBefore(nextMonthStart))
+                .mapToDouble(order ->
+                        order.getTotalAmount() != null
+                                ? order.getTotalAmount()
+                                : 0.0
+                )
+                .sum();
+
+        // Average order value.
+        double averageOrderValue = paidOrders.isEmpty()
+                ? 0.0
+                : totalRevenue / paidOrders.size();
+
+        // Best-selling product by total quantity sold.
+        Map<String, Integer> productSales = new HashMap<>();
+
+        for (Order order : paidOrders) {
+
+            if (order.getItems() == null) {
+                continue;
+            }
+
+            for (OrderItem item : order.getItems()) {
+
+                if (item.getProductName() == null
+                        || item.getQuantity() == null) {
+                    continue;
+                }
+
+                productSales.merge(
+                        item.getProductName(),
+                        item.getQuantity(),
+                        Integer::sum
+                );
+            }
         }
 
-        return recentOrders.stream()
-                .map(order -> String.format(
-                        "Order ID: %s | Amount: ₹%.2f | Order Status: %s | Payment Status: %s | Date: %s",
-                        order.getId(),
-                        getOrderAmount(order),
-                        order.getStatus(),
-                        order.getPaymentStatus(),
-                        order.getCreatedAt() != null
-                                ? DATE_FORMAT.format(order.getCreatedAt())
-                                : "Unknown"
+        String bestSellingProduct = productSales.entrySet()
+                .stream()
+                .max(Map.Entry.comparingByValue())
+                .map(entry ->
+                        entry.getKey() + " (" + entry.getValue() + " units sold)"
+                )
+                .orElse("No paid product sales yet.");
+
+        // Five most recent orders.
+        StringBuilder recentOrders = new StringBuilder();
+
+        orders.stream()
+                .sorted(Comparator.comparing(
+                        Order::getCreatedAt,
+                        Comparator.nullsLast(Comparator.reverseOrder())
                 ))
-                .collect(Collectors.joining("\n"));
+                .limit(5)
+                .forEach(order -> recentOrders
+                        .append("\nOrder ID: ")
+                        .append(order.getId())
+                        .append(" | Amount: ₹")
+                        .append(order.getTotalAmount())
+                        .append(" | Order Status: ")
+                        .append(order.getStatus())
+                        .append(" | Payment Status: ")
+                        .append(order.getPaymentStatus())
+                        .append(" | Date: ")
+                        .append(order.getCreatedAt() != null
+                                ? DATE_FORMAT.format(
+                                order.getCreatedAt()
+                                        .atZone(INDIA_ZONE))
+                                : "Not available")
+                );
+
+        return """
+                SHOPFLOW - SALES & REVENUE ANALYTICS
+
+                REVENUE SUMMARY
+                Total Sales Revenue: ₹%.2f
+                Today's Revenue: ₹%.2f
+                Current Month Revenue: ₹%.2f
+                Average Order Value: ₹%.2f
+
+                ORDER SUMMARY
+                Total Orders: %d
+                Successfully Paid Orders: %d
+                Pending Orders: %d
+                Cancelled Orders: %d
+                Completed (Delivered) Orders: %d
+
+                PRODUCT PERFORMANCE
+                Best-Selling Product: %s
+
+                FIVE MOST RECENT ORDERS
+                %s
+
+                Note: Revenue includes successfully paid,
+                non-cancelled orders only.
+                Today's and monthly revenue are calculated
+                using order creation dates in Indian Standard Time.
+                """.formatted(
+                totalRevenue,
+                todayRevenue,
+                monthlyRevenue,
+                averageOrderValue,
+                totalOrders,
+                paidOrders.size(),
+                pendingOrders,
+                cancelledOrders,
+                completedOrders,
+                bestSellingProduct,
+                recentOrders
+        );
     }
 }

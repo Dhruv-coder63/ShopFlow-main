@@ -71,7 +71,6 @@ public class ProductRecommendationService {
 
         return candidates.stream()
                 .sorted((a, b) -> Integer.compare(score(b, selected), score(a, selected)))
-                .filter(product -> score(product, selected) > 0)
                 .limit(4)
                 .toList();
     }
@@ -80,6 +79,13 @@ public class ProductRecommendationService {
         int score = 0;
         if (candidate.getCategory() != null && candidate.getCategory().equalsIgnoreCase(selected.getCategory())) score += 5;
         if (candidate.getBrand() != null && candidate.getBrand().equalsIgnoreCase(selected.getBrand())) score += 3;
+        if (candidate.getPrice() != null && selected.getPrice() != null
+                && candidate.getPrice() > 0 && selected.getPrice() > 0) {
+            double priceRatio = Math.min(candidate.getPrice(), selected.getPrice())
+                    / Math.max(candidate.getPrice(), selected.getPrice());
+            if (priceRatio >= 0.7) score += 2;
+            else if (priceRatio >= 0.4) score++;
+        }
         String source = (selected.getName() + " " + selected.getDescription()).toLowerCase();
         String target = (candidate.getName() + " " + candidate.getDescription()).toLowerCase();
         for (String word : source.split("\\W+")) {

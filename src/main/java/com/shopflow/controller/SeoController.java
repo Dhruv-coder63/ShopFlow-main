@@ -29,8 +29,12 @@ public class SeoController {
     @ResponseBody
     public ResponseEntity<String> homePage() throws IOException {
         String html = new ClassPathResource("static/index.html")
-                .getContentAsString(StandardCharsets.UTF_8)
-                .replace("__GOOGLE_SITE_VERIFICATION__", escapeHtml(googleSiteVerification));
+                .getContentAsString(StandardCharsets.UTF_8);
+        if (googleSiteVerification.isBlank()) {
+            html = html.replaceAll("(?m)^\\h*<meta name=\"google-site-verification\" content=\"__GOOGLE_SITE_VERIFICATION__\">\\R?", "");
+        } else {
+            html = html.replace("__GOOGLE_SITE_VERIFICATION__", escapeHtml(googleSiteVerification));
+        }
         return ResponseEntity.ok().contentType(MediaType.TEXT_HTML).body(html);
     }
 
