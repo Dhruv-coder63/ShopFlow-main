@@ -52,4 +52,18 @@ public class GlobalExceptionHandler {
         ErrorResponse errorResponse = new ErrorResponse(false,ex.getMessage(), LocalDateTime.now());
         return  ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
     }
+
+    @ExceptionHandler(ProductComboSelectionException.class)
+    public ResponseEntity<ErrorResponse> handleProductComboSelection(
+            ProductComboSelectionException exception
+    ) {
+        ErrorResponse errorResponse = new ErrorResponse(
+                false,
+                exception.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
+                .body(errorResponse);
+    }
 }

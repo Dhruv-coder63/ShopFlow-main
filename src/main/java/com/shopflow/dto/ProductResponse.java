@@ -4,7 +4,8 @@ package com.shopflow.dto;
 import lombok.Data;
 
 @Data
-public class ProductResponse {
+public class ProductResponse implements java.io.Serializable {
+    private static final long serialVersionUID = 1L;
 
     private String id;
     private String name;

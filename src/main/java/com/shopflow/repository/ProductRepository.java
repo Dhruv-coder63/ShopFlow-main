@@ -11,6 +11,7 @@ import java.util.List;
 
 public interface ProductRepository extends MongoRepository<Product, ObjectId> {
     List<Product> findByCategory(String category);
+    List<Product> findByBrandIgnoreCase(String brand);
     List<Product> findByNameContainingIgnoreCase(String name);
     @Query("{ '_id': ?0, 'quantity': { $gte: ?1 } }")
     @Update("{ '$inc': { 'quantity': ?2 } }")

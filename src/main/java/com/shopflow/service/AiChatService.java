@@ -1,6 +1,8 @@
 
 package com.shopflow.service;
 
+import com.shopflow.entity.Order;
+import com.shopflow.entity.OrderItem;
 import com.shopflow.entity.Product;
 import com.shopflow.repository.ProductRepository;
 import org.slf4j.Logger;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,15 +28,18 @@ public class AiChatService {
     private final ChatClient chatClient;
     private final ProductRepository productRepository;
     private final UserPreferenceService userPreferenceService;
+    private final OrderService orderService;
 
     public AiChatService(
             ChatClient.Builder chatClientBuilder,
             ProductRepository productRepository,
             ChatMemory chatMemory,
-            UserPreferenceService userPreferenceService
+            UserPreferenceService userPreferenceService,
+            OrderService orderService
     ) {
         this.userPreferenceService = userPreferenceService;
         this.productRepository = productRepository;
+        this.orderService = orderService;
 
         this.chatClient = chatClientBuilder
                 .defaultAdvisors(
@@ -61,7 +67,7 @@ public class AiChatService {
 
     // Extract maximum budget.
     private Double extractBudget(String message) {
-        String text = message.toLowerCase();
+        String text = message.toLowerCase(Locale.ROOT);
 
         if (isStockQuery(text)) {
             return null;
@@ -77,7 +83,13 @@ public class AiChatService {
                 || text.contains("below")
                 || text.contains("less than")
                 || text.contains("within")
-                || text.contains("budget")) {
+                || text.contains("budget")
+                || text.contains("up to")
+                || text.contains(" tak")
+                || text.contains("ke andar")
+                || text.contains("तक")
+                || text.contains("के अंदर")
+                || text.contains("से कम")) {
             return prices.get(0);
         }
 
@@ -96,25 +108,32 @@ public class AiChatService {
 
     // Extract product category.
     private String extractCategory(String message) {
-        String text = message.toLowerCase();
+        String text = message.toLowerCase(Locale.ROOT);
 
-        if (text.matches(".*\\b(laptop|laptops|computer|computers)\\b.*")) {
+        if (text.matches(".*\\b(laptop|laptops|computer|computers)\\b.*")
+                || text.contains("लैपटॉप")) {
             return "Laptop";
         }
 
-        if (text.matches(".*\\b(shoe|shoes|footwear|sneaker|sneakers)\\b.*")) {
+        if (text.matches(".*\\b(shoe|shoes|footwear|sneaker|sneakers)\\b.*")
+                || text.contains("जूता")
+                || text.contains("जूते")
+                || text.contains("जूतों")) {
             return "Shoes";
         }
 
-        if (text.matches(".*\\b(women|woman|ladies)\\b.*")) {
+        if (text.matches(".*\\b(women|woman|ladies|womenswear)\\b.*")
+                || text.contains("महिला")) {
             return "Women";
         }
 
-        if (text.matches(".*\\b(men|man's|mens)\\b.*")) {
+        if (text.matches(".*\\b(men|man's|mens|menswear)\\b.*")
+                || text.contains("पुरुष")) {
             return "Men";
         }
 
-        if (text.matches(".*\\b(accessory|accessories)\\b.*")) {
+        if (text.matches(".*\\b(accessory|accessories)\\b.*")
+                || text.contains("सामान")) {
             return "Accessories";
         }
 
@@ -166,13 +185,22 @@ public class AiChatService {
 
     // Recommendation detection.
     private boolean wantsRecommendations(String message) {
-        String text = message.toLowerCase();
+        String text = message.toLowerCase(Locale.ROOT);
 
         return text.matches(
                 ".*\\b(recommend|recommendations|suggest|suggestions|products|items|collection|shopping)\\b.*"
         ) || text.contains("show me")
                 || text.contains("find something")
-                || text.contains("what can i buy");
+                || text.contains("what can i buy")
+                || text.contains("dikhao")
+                || text.contains("dikhaiye")
+                || text.contains("chahiye")
+                || text.contains("suggest karo")
+                || text.contains("recommend karo")
+                || text.contains("kya milega")
+                || text.contains("दिखाओ")
+                || text.contains("सुझाव")
+                || text.contains("चाहिए");
     }
 
     // Comparison detection.
@@ -241,6 +269,12 @@ public class AiChatService {
                 text.contains("under")
                         || text.contains("below")
                         || text.contains("less than")
+                        || text.contains("up to")
+                        || text.contains(" tak")
+                        || text.contains("ke andar")
+                        || text.contains("तक")
+                        || text.contains("के अंदर")
+                        || text.contains("से कम")
                         || text.contains("above")
                         || text.contains("over")
                         || text.contains("between")
@@ -339,6 +373,10 @@ public class AiChatService {
             String userEmail
     ) {
         try {
+            if (isOrderHistoryQuery(message)) {
+                return getOrderHistoryResponse(userEmail);
+            }
+
             // Save favourite brand.
             String favouriteBrand = null;
 
@@ -566,6 +604,15 @@ public class AiChatService {
                                 );
 
                                 return price >= minimum && price <= maximum;
+                            }
+
+                            if (text.contains("up to")
+                                    || text.contains(" tak")
+                                    || text.contains("ke andar")
+                                    || text.contains("तक")
+                                    || text.contains("के अंदर")
+                                    || text.contains("से कम")) {
+                                return price <= prices.get(0);
                             }
 
                             if (text.contains("under")
@@ -941,12 +988,14 @@ public class AiChatService {
                     .system("""
                             You are ShopFlow AI Shopping Assistant.
 
-                            Help customers choose products.
-                            Be friendly, professional and concise.
+                            You are ShopFlow's customer-facing shopping assistant. Help with product discovery,
+                            comparisons, shopping choices and the store information provided below. Be friendly,
+                            concise and practical. If a request is unclear, ask one focused follow-up question.
 
                             CONVERSATION MEMORY:
                             - Remember previous messages.
                             - Understand follow-up questions using conversation history.
+                            - Use prior context only for this conversation; do not assume unstated customer details.
 
                             CUSTOMER PREFERENCES:
                             - Favourite brand: %s
@@ -962,14 +1011,30 @@ public class AiChatService {
                             - Never invent products, brands, prices or stock.
                             - Recommend only products with quantity greater than zero.
                             - Never recommend out-of-stock products.
+                            - Keep the product name, brand, category and listed price exactly as supplied.
+                            - Do not claim a product has a size, material, feature, warranty or fit unless the catalog says so.
 
                             BUDGET RULES:
                             - Recommend only products within the customer's budget.
                             - Never recommend products above the budget.
+                            - If no products match the budget, say so instead of silently exceeding it.
 
                             CATEGORY RULES:
                             - Recommend only products matching the requested category.
                             - If no matching products exist, inform the customer.
+
+                            STORE INFORMATION:
+                            - The storefront advertises free shipping on orders above ₹1,999, easy returns and secure checkout.
+                            - No detailed return eligibility, return window or process is provided. Do not invent these details.
+                            - Do not invent delivery timelines, support contacts or other store policies.
+
+                            RESPONSE RULES:
+                            - Reply in the customer's language. Understand Hindi and Hinglish shopping requests; keep product names unchanged.
+                            - Keep answers easy to scan; include price and relevant stock details when recommending products.
+                            - Be clear when the supplied store or product information does not answer a question.
+                            - Do not invent store policies, support contacts, product facts or order updates.
+                            - Never claim to know a customer's order details; order lookups are handled separately.
+                            - For unrelated questions, politely explain that you can help with ShopFlow shopping and store information.
 
                             LIVE FILTERED INVENTORY:
                             %s
@@ -987,5 +1052,63 @@ public class AiChatService {
             log.error("Error while generating AI chat response:", e);
             throw new RuntimeException("Failed to generate content", e);
         }
+    }
+
+    private boolean isOrderHistoryQuery(String message) {
+        if (message == null) {
+            return false;
+        }
+
+        String normalized = message.toLowerCase(Locale.ROOT);
+        return List.of(
+                "my order", "my orders", "order status", "order history",
+                "track order", "track my order", "where is my order",
+                "mera order", "mere order", "order ka status",
+                "मेरा ऑर्डर", "मेरे ऑर्डर", "ऑर्डर का स्टेटस"
+        ).stream().anyMatch(normalized::contains);
+    }
+
+    private String getOrderHistoryResponse(String userEmail) {
+        List<Order> allOrders = orderService.getMyOrders(userEmail).stream()
+                .sorted(Comparator.comparing(
+                        Order::getCreatedAt,
+                        Comparator.nullsLast(Comparator.reverseOrder())
+                ))
+                .toList();
+
+        if (allOrders.isEmpty()) {
+            return "I couldn't find any orders on your account yet.";
+        }
+
+        List<Order> orders = allOrders.stream().limit(5).toList();
+        StringBuilder response = new StringBuilder("Your recent orders:\n\n");
+        for (Order order : orders) {
+            response.append("Order #")
+                    .append(order.getId() == null ? "unavailable" : order.getId())
+                    .append("\nStatus: ")
+                    .append(order.getStatus() == null ? "Unknown" : order.getStatus())
+                    .append("\nPayment: ")
+                    .append(order.getPaymentStatus() == null ? "Unknown" : order.getPaymentStatus());
+
+            if (order.getCreatedAt() != null) {
+                response.append("\nPlaced: ").append(order.getCreatedAt());
+            }
+            if (order.getItems() != null) {
+                for (OrderItem item : order.getItems()) {
+                    response.append("\n- ")
+                            .append(item.getProductName() == null ? "Product" : item.getProductName())
+                            .append(" x ")
+                            .append(item.getQuantity() == null ? 0 : item.getQuantity());
+                }
+            }
+            if (order.getTotalAmount() != null) {
+                response.append("\nTotal: ₹").append(order.getTotalAmount());
+            }
+            response.append("\n\n");
+        }
+        if (allOrders.size() > orders.size()) {
+            response.append("Showing the 5 most recent orders.");
+        }
+        return response.toString().trim();
     }
 }

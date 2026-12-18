@@ -10,6 +10,8 @@ import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 
 import java.util.List;
 
@@ -22,6 +24,7 @@ public class ProductService {
         this.productRepository = productRepository;
     }
 
+    @CacheEvict(cacheNames = "products", allEntries = true)
     public ProductResponse createProduct(ProductRequest request) {
 
         Product product = new Product();
@@ -39,30 +42,33 @@ public class ProductService {
         return convertToResponse(savedProduct);
     }
 
+    @Cacheable("products")
     public List<ProductResponse> getAllProducts() {
         return productRepository.findAll().stream()
                 .map(this::convertToResponse).toList();
     }
 
     public ProductResponse getProductById(String id) {
-        Product product = productRepository.findById(new ObjectId(id))
+        Product product = productRepository.findById(parseId(id))
                 .orElseThrow(() -> new ProductNotFoundException(
                         "Product not found with id: " + id));
 
         return convertToResponse(product);
     }
 
+    @CacheEvict(cacheNames = "products", allEntries = true)
     public void deleteProduct(String id) {
-        Product product = productRepository.findById(new ObjectId(id))
+        Product product = productRepository.findById(parseId(id))
                 .orElseThrow(() -> new ProductNotFoundException(
                         "Product not found with id: " + id));
 
         productRepository.delete(product);
     }
 
+    @CacheEvict(cacheNames = "products", allEntries = true)
     public ProductResponse updateProduct(String id, ProductRequest request) {
 
-        Product existingProduct = productRepository.findById(new ObjectId(id))
+        Product existingProduct = productRepository.findById(parseId(id))
                 .orElseThrow(() -> new ProductNotFoundException(
                         "Product not found with id: " + id));
 
@@ -81,6 +87,10 @@ public class ProductService {
 
     public List<Product> getProductsByCategory(String category) {
         return productRepository.findByCategory(category);
+    }
+
+    public List<Product> getProductsByBrand(String brand) {
+        return productRepository.findByBrandIgnoreCase(brand);
     }
 
     public List<Product> searchProducts(String name) {
@@ -106,4 +116,12 @@ public class ProductService {
 
         return response;
     }
+
+    private ObjectId parseId(String id) {
+        if (!ObjectId.isValid(id)) {
+            throw new ProductNotFoundException("Product not found with id: " + id);
+        }
+        return new ObjectId(id);
+    }
+
 }
